@@ -1,0 +1,161 @@
+{
+  "name": "Historical Spare Parts Export",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c665bb54-6cc2-4367-9b10-6e6666fecc26",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT\n    spare_code,\n    spare_name,\n    spare_description,\n    spare_type,\n    spare_status,\n    price,\n    quantity,\n    updated_at\nFROM public.spares\nORDER BY spare_code;\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        224,
+        0
+      ],
+      "id": "1e13ba27-6a7b-467c-94b2-3cec7d1d3767",
+      "name": "Read Historical Parts",
+      "credentials": {
+        "postgres": {
+          "id": "cwSyiEGxsHTKjeQ4",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "\nconst parts = $input.all().map(item => item.json);\n\nif (parts.length === 0) {\n  throw new Error('No spare parts found in database');\n}\n\nconst columns = [\n  'spare_code',\n  'spare_name',\n  'spare_description',\n  'spare_type',\n  'spare_status',\n  'price',\n  'quantity',\n  'updated_at',\n];\n\nfunction escapeCsvValue(value) {\n  if (value === null || value === undefined) {\n    return '';\n  }\n\n  const text = String(value);\n\n  if (/[;\"\\r\\n]/.test(text)) {\n    return `\"${text.replace(/\"/g, '\"\"')}\"`;\n  }\n\n  return text;\n}\n\nconst csv = parts\n  .map(part =>\n    columns\n      .map(column => escapeCsvValue(part[column]))\n      .join(';')\n  )\n  .join('\\n') + '\\n';\n\nreturn [\n  {\n    json: {\n      csv,\n      total: parts.length,\n    },\n  },\n];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        448,
+        0
+      ],
+      "id": "1fc8a58c-0abf-4f7c-8c4c-fa0674f6867b",
+      "name": "convert to CSV"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://77.67.89.207:8080/auth/token",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpCustomAuth",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "3b40fea9-d93b-4634-8ef0-7297a7a39175",
+      "name": "get token",
+      "credentials": {
+        "httpCustomAuth": {
+          "id": "DlwQ24av8kpEQOu5",
+          "name": "Custom Auth account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://77.67.89.207:8080/report/csv",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $json.token }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "raw",
+        "rawContentType": "text/csv; charset=utf-8",
+        "body": "={{ $('convert to CSV').first().json.csv }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        896,
+        0
+      ],
+      "id": "6cffbcea-4429-4e28-b011-b5dd2a985529",
+      "name": "Upload CSV Report"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Read Historical Parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Historical Parts": {
+      "main": [
+        [
+          {
+            "node": "convert to CSV",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "convert to CSV": {
+      "main": [
+        [
+          {
+            "node": "get token",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get token": {
+      "main": [
+        [
+          {
+            "node": "Upload CSV Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "bfb32043-fa65-482b-b031-63e0fd38b08d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4d28054ec3c31d74013fea992c1d9f4c4e70ed190cffd93b3ede66f6c256b07b"
+  },
+  "nodeGroups": [],
+  "id": "3cuTP08zE6OcCZgx",
+  "tags": []
+}

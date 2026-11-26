@@ -1,0 +1,124 @@
+{
+  "name": "CMS TO Postgres",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d45fd796-181e-4e74-b2fe-f279c81fae47",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "url": "http://77.67.89.207:8080/cms/spares",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "size",
+              "value": "10"
+            }
+          ]
+        },
+        "options": {
+          "pagination": {
+            "pagination": {
+              "parameters": {
+                "parameters": [
+                  {
+                    "name": "page",
+                    "value": "={{ $pageCount }}"
+                  }
+                ]
+              },
+              "paginationCompleteWhen": "other",
+              "completeExpression": "={{ $response.body.length < 10 }}"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "71cd778e-1180-4655-b7f4-4db968d21fe3",
+      "name": "Fetch CMS parts",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "5i18tnsweM7tRZi5",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "\nINSERT INTO public.spares (\n    spare_code,\n    spare_name,\n    spare_description,\n    spare_type,\n    spare_status,\n    price,\n    quantity,\n    updated_at\n)\nVALUES (\n    $1, $2, $3, $4,\n    $5, $6, $7, $8\n)\nON CONFLICT (spare_code)\nDO UPDATE SET\n    spare_name = EXCLUDED.spare_name,\n    spare_description = EXCLUDED.spare_description,\n    spare_type = EXCLUDED.spare_type,\n    spare_status = EXCLUDED.spare_status,\n    price = EXCLUDED.price,\n    quantity = EXCLUDED.quantity,\n    updated_at = EXCLUDED.updated_at;\n",
+        "options": {
+          "queryBatching": "transaction",
+          "queryReplacement": "={{ [\n  $json.spareCode,\n  $json.spareName,\n  $json.spareDescription,\n  $json.spareType,\n  $json.spareStatus,\n  $json.price,\n  $json.quantity,\n  $json.updatedAt\n] }}"
+        }
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.8,
+      "position": [
+        448,
+        0
+      ],
+      "id": "22b65d2a-9bbf-43c1-bceb-e774689dedba",
+      "name": "Upsert spare parts",
+      "credentials": {
+        "postgres": {
+          "id": "cwSyiEGxsHTKjeQ4",
+          "name": "Postgres account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Fetch CMS parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch CMS parts": {
+      "main": [
+        [
+          {
+            "node": "Upsert spare parts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "b117f733-7597-49ee-a7fc-07b0bf906197",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4d28054ec3c31d74013fea992c1d9f4c4e70ed190cffd93b3ede66f6c256b07b"
+  },
+  "nodeGroups": [],
+  "id": "sz7MdD2mIbXOecoC",
+  "tags": []
+}
