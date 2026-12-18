@@ -14,7 +14,7 @@
     },
     {
       "parameters": {
-        "url": "http://77.67.89.207:8080/cms/spares",
+        "url": "http://92.255.174.57:8080/cms/spares",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpBasicAuth",
         "sendQuery": true,
@@ -113,7 +113,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "b117f733-7597-49ee-a7fc-07b0bf906197",
+  "versionId": "3c46bbb1-074b-4202-8e75-2a222b9ecda1",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4d28054ec3c31d74013fea992c1d9f4c4e70ed190cffd93b3ede66f6c256b07b"

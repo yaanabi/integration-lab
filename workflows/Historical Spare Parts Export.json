@@ -49,7 +49,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://77.67.89.207:8080/auth/token",
+        "url": "http://92.255.174.57:8080/auth/token",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpCustomAuth",
         "options": {}
@@ -72,7 +72,7 @@
     {
       "parameters": {
         "method": "POST",
-        "url": "http://77.67.89.207:8080/report/csv",
+        "url": "http://92.255.174.57:8080/report/csv",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -150,7 +150,7 @@
     "executionOrder": "v1",
     "binaryMode": "separate"
   },
-  "versionId": "bfb32043-fa65-482b-b031-63e0fd38b08d",
+  "versionId": "a22337d2-654c-4d41-b84f-c790d8e832e7",
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "4d28054ec3c31d74013fea992c1d9f4c4e70ed190cffd93b3ede66f6c256b07b"
